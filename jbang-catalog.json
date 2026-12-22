@@ -1,0 +1,10 @@
+{
+  "catalogs": {},
+  "aliases": {
+    "finish": {
+      "script-ref": "FinishMyDoodle.java",
+      "description": "You start a drawing, and a neural network in Java on the GPU finishes it. Quarkus, jitNN, TornadoVM"
+    }
+  },
+  "templates": {}
+}

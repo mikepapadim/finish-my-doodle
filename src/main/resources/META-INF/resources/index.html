@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finish My Doodle</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Finish My Doodle</h1>
+  <p>You start a drawing. A neural network, in Java on the GPU, finishes it.</p>
+</header>
+<div id="server" class="server" aria-live="polite"><b id="server-name">Quarkus</b><span id="server-facts">connecting</span><span id="server-last"></span></div>
+<main>
+  <section class="mine">
+    <p class="ask"><label for="name">Make it a</label> <input id="name" list="names" value="cat" autocomplete="off" spellcheck="false"><datalist id="names"></datalist></p>
+    <canvas id="pad" width="640" height="640" aria-label="Start a drawing here"></canvas>
+    <div class="buttons"><button id="undo">Undo</button><button id="clear">Clear</button><button id="again">Other endings</button></div>
+    <div class="chips" id="chips"></div>
+  </section>
+  <section class="endings">
+    <div id="endings"></div>
+    <div class="code" id="panel" hidden>
+      <div class="tabs" role="tablist"><button role="tab" data-tab="painting" aria-selected="true">Painting</button><button role="tab" data-tab="network" aria-selected="false">Network</button><button role="tab" data-tab="training" aria-selected="false">Training</button></div>
+      <pre id="code" tabindex="0"></pre>
+    </div>
+    <div class="facts"><span><i class="you"></i>your lines</span><span><i class="java"></i>finished by Java</span><span id="speed" aria-live="polite"></span><button id="show" aria-pressed="false">Show the code</button></div>
+  </section>
+</main>
+<footer>Trained on drawings from the <a href="https://github.com/googlecreativelab/quickdraw-dataset">Quick, Draw! dataset</a> by Google, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
