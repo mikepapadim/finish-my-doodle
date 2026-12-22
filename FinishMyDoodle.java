@@ -30,4 +30,4 @@
 //FILES META-INF/resources/style.css=src/main/resources/META-INF/resources/style.css
 //FILES META-INF/resources/app.js=src/main/resources/META-INF/resources/app.js
 //COMPILE_OPTIONS -parameters
-//RUNTIME_OPTIONS --enable-native-access=ALL-UNNAMED
+//RUNTIME_OPTIONS --enable-native-access=ALL-UNNAMED -XX:MaxDirectMemorySize=24g

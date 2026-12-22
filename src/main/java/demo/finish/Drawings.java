@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Drawings from Google's Quick, Draw! game, stroke by stroke, in 345 categories. Published by Google under CC BY 4.0.
@@ -34,7 +35,7 @@ final class Drawings {
         files = new ByteBuffer[categories.size()];
         starts = new int[files.length][];
         int bytes = (int) (megabytes * 1_000_000);
-        try (var pool = Executors.newFixedThreadPool(16); var client = HttpClient.newHttpClient()) {
+        try (var pool = Executors.newFixedThreadPool(16); var client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build()) {
             var loads = new ArrayList<Callable<Void>>();
             for (int i = 0; i < files.length; i++) {
                 int category = i;
@@ -49,11 +50,12 @@ final class Drawings {
         }
     }
 
-    private void load(HttpClient client, int category, String name, Path folder, int bytes) throws IOException, InterruptedException {
+    private void load(HttpClient client, int category, String name, Path folder, int bytes) throws IOException {
         Path file = folder.resolve(name + ".strokes");
         if (!Files.exists(file) || Files.size(file) < bytes) {
             var uri = URI.create(SOURCE + URLEncoder.encode(name, StandardCharsets.UTF_8).replace("+", "%20") + ".bin");
-            var response = client.send(HttpRequest.newBuilder(uri).header("Range", "bytes=0-" + (bytes - 1)).build(), HttpResponse.BodyHandlers.ofByteArray());
+            var response = client.sendAsync(HttpRequest.newBuilder(uri).header("Range", "bytes=0-" + (bytes - 1)).build(), HttpResponse.BodyHandlers.ofByteArray())
+                    .orTimeout(5, TimeUnit.MINUTES).join(); // what was downloaded by then stays: the next run continues
             if (response.statusCode() != 206) {
                 throw new IOException("HTTP " + response.statusCode() + " for " + uri);
             }

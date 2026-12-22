@@ -1,14 +1,15 @@
 # Finish My Doodle
 
-Draw a circle and say "cat". A neural network finishes your drawing in twelve ways while you watch, and starts over with every
+Draw a circle and say "cat". A neural network finishes your drawing in twelve ways while you draw, and starts over with every
 line you add. Say "owl" and the same circle becomes twelve owls.
 
 It is all Java. The network is built, trained and run with [jitNN](https://github.com/beestream-ai/jitNN).
 [TornadoVM](https://github.com/beehive-lab/TornadoVM) compiles it for the GPU while the program runs, and a
 [Quarkus](https://quarkus.io) server puts it on a page.
 
-> **Work in progress.** The network in this repository is an early one, after 10,000 of 40,000 training steps. The final one
-> follows and will draw better.
+![A circle becomes a cat, an owl, a face and a flower; two wheels become a bicycle](media/finish-my-doodle.gif)
+
+[The same as a video](media/finish-my-doodle.mp4)
 
 ## Run it
 
@@ -28,7 +29,7 @@ jbang finish
 Then open http://localhost:8087. The trained network is in this repository (14 MB); there is no data to download. TornadoVM and
 everything else comes from Maven Central; there is no SDK to install.
 
-You need Linux x86-64, an NVIDIA GPU with 3 GB of free memory and its driver, and the CUDA toolkit 12.6 or newer. JBang fetches
+You need Linux x86-64, an NVIDIA GPU with 4 GB of free memory and its driver, and the CUDA toolkit 12.6 or newer. JBang fetches
 JDK 25 if you do not have it.
 
 | Setting | Default | |
@@ -72,6 +73,23 @@ jitNN does not run a layer when it is called. It records the operations and comp
 result is read; every later step replays that graph. Training works the same way, with the forward pass, the backward pass and the AdamW
 step in one graph. The kernels are Java methods that TornadoVM compiles to CUDA C++.
 
+## How good, how fast
+
+On an RTX 4090, twelve endings take 55 ms, or about 80 ms with every step sent to the page: quick enough to follow the pen.
+
+Do the drawings look like what was asked for? The network of [Doodle Search](https://github.com/mikepapadim/doodle-search), which names
+drawings, was the judge. It saw 232 drawings from 58 categories that this network was not trained on, cut off after 30% of the
+pen's points, and the twelve endings that this network gave each of them.
+
+| | Right name first | Right name in the top five |
+|---|---|---|
+| The first 30% of the lines | 3% | 9% |
+| Finished by the network | **66%** | **87%** |
+| Finished by the person who drew it | 62% | 88% |
+
+Being recognised is not the same as being good: the network exaggerates what is typical of a name, and that helps here. It
+draws like the people it learned from, who had 20 seconds. Common things work best; look closely and there are odd lines.
+
 ## Train it yourself
 
 ```bash
@@ -80,7 +98,9 @@ jbang finish --train
 
 It downloads 70 MB of drawings to `~/.cache/finish-my-doodle` and writes `finish.safetensors`; copy that to `src/main/resources`.
 Google recorded each drawing point by point. That is the whole trick: the network gets the first points, and has to come up
-with the rest. `STEPS=2000` gives a first impression in a few minutes. It needs 10 GB of GPU memory.
+with the rest. The 40,000 steps took 57 minutes on an RTX 4090 with 24 GB.
+`STEPS=2000` gives a first impression in about three minutes. It needs
+17 GB of GPU memory and 18 GB of main memory.
 
 ## Data and license
 
