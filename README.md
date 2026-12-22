@@ -7,7 +7,8 @@ It is all Java. The network is built, trained and run with [jitNN](https://githu
 [TornadoVM](https://github.com/beehive-lab/TornadoVM) compiles it for the GPU while the program runs, and a
 [Quarkus](https://quarkus.io) server puts it on a page.
 
-> **Work in progress.** The network is still training. Until `src/main/resources/finish.safetensors` is here, the program does not run.
+> **Work in progress.** The network in this repository is an early one, after 10,000 of 40,000 training steps. The final one
+> follows and will draw better.
 
 ## Run it
 
@@ -58,9 +59,9 @@ noise ─> twelve pictures ────┘        ^                             
 2. **The network points the way.** It sees a noisy picture, your lines, the name and how far along it is, and answers with a
    direction for every dot: more ink or less. All twelve pictures take a small step that way. After 16 steps the noise has become
    a drawing. This is flow matching, a close relative of the diffusion models that make pictures from text.
-3. **The name pulls harder than it should.** Each step asks twice, with your lines and the name, and without them. The
-   difference between the answers is what they change, and the program exaggerates it 2.5 times. The drawings become clearer
-   for it (classifier-free guidance).
+3. **The name pulls harder than it should.** Each step asks twice, with the name and without it. The difference between
+   the answers is what the name changes, and the program exaggerates it 5 times. Cats look more like cats for it
+   (classifier-free guidance).
 4. **The page sees every step.** Quarkus sends the twelve pictures over a WebSocket after each one. When you draw on, it drops what
    it was painting and starts again with the new line.
 

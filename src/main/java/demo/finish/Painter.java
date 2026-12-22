@@ -20,7 +20,7 @@ import ai.beestream.jitnn.io.StateDict;
 final class Painter implements AutoCloseable {
 
     static final int PICTURES = 12;
-    private static final float INSIST = 2.5f; // how much to exaggerate what the name and the lines change
+    private static final float INSIST = 5f; // how much to exaggerate what the name changes
 
     private final Network network;
     private final int anything;
@@ -69,11 +69,10 @@ final class Painter implements AutoCloseable {
 
     private void paint(float[] drawn, int name, long seed, int steps, Predicate<float[]> look) {
         int dots = Strokes.DOTS;
-        int both = 2 * PICTURES; // each picture twice: with the name and the lines, and without either
+        int both = 2 * PICTURES; // each picture twice: with the name and without it
         var pictures = new float[PICTURES * dots];
         var lines = new float[both * dots];
         var names = new int[both];
-        Arrays.fill(lines, -1f);
         Arrays.fill(names, anything);
         IntStream.range(0, PICTURES).parallel().forEach(i -> {
             var random = new SplittableRandom(seed * 1000 + i);
@@ -81,6 +80,7 @@ final class Painter implements AutoCloseable {
                 pictures[i * dots + k] = (float) random.nextGaussian();
             }
             System.arraycopy(drawn, 0, lines, i * dots, dots);
+            System.arraycopy(drawn, 0, lines, (PICTURES + i) * dots, dots);
             names[i] = name;
         });
         // tag::painting[]

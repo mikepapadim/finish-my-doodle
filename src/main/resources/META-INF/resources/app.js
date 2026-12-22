@@ -33,7 +33,7 @@ pick();
 const tiles = Array.from({length: COUNT}, () => { const c = document.createElement('canvas'); c.width = c.height = 224; $('endings').append(c); return c.getContext('2d', {willReadFrequently: true}); });
 const small = new OffscreenCanvas(SIDE, SIDE), dots = small.getContext('2d'), image = dots.createImageData(SIDE, SIDE);
 function show(bytes, step) {
-  const sharp = Math.max(0, (step / STEPS - .5) * 2), low = 90 * sharp, high = 255 - 95 * sharp; // soft while it is noise
+  const sharp = Math.max(0, (step / STEPS - .5) * 2), low = 112 * sharp, high = 255 - 75 * sharp; // soft while it is noise
   tiles.forEach((tile, t) => {
     for (let i = 0; i < SIDE * SIDE; i++) { const v = bytes[5 + t * SIDE * SIDE + i]; image.data[4 * i] = image.data[4 * i + 1] = image.data[4 * i + 2] = v; image.data[4 * i + 3] = 255; }
     dots.putImageData(image, 0, 0);
