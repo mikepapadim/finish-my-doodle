@@ -8,8 +8,10 @@
 //DEPS io.github.beehive-lab:tornado-api:8.3.1-jdk22plus
 //DEPS io.github.beehive-lab:tornado-runtime:8.3.1-jdk22plus
 //DEPS io.github.beehive-lab:tornado-drivers-cuda:8.3.1-jdk22plus
+//DEPS io.github.beehive-lab:tornado-drivers-metal:8.3.1-jdk22plus
 //DEPS io.github.beehive-lab:tornado-cublas:8.3.1-jdk22plus
 //DEPS io.github.beehive-lab:tornado-cudnn:8.3.1-jdk22plus
+//DEPS io.github.beehive-lab:tornado-mlx:8.3.1-jdk22plus
 //SOURCES src/main/java/demo/finish/Main.java
 //SOURCES src/main/java/demo/finish/Names.java
 //SOURCES src/main/java/demo/finish/Strokes.java

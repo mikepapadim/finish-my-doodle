@@ -32,10 +32,31 @@ everything else comes from Maven Central; there is no SDK to install.
 You need Linux x86-64, an NVIDIA GPU with 4 GB of free memory and its driver, and the CUDA toolkit 12.6 or newer. JBang fetches
 JDK 25 if you do not have it.
 
+**Mac:** the Metal driver for Apple silicon is included, but nobody has run this demo on a Mac yet.
+[MAC_TESTING.md](MAC_TESTING.md) lists what is left to test.
+
 | Setting | Default | |
 |---|---|---|
 | `PORT` | 8087 | the server listens on localhost only |
 | `GPU_MEMORY` | 3GB | the most that TornadoVM may use |
+
+### Start faster with Leyden
+
+```bash
+./run.sh
+```
+
+The first run builds the demo and records an [AOT cache](https://openjdk.org/jeps/514) (69 MB) while it loads the network once. Later
+runs start from that cache. It needs JDK 25 on the `PATH` or in `JAVA_HOME`, and works only with the JDK that made it, so it is
+made on your machine. `./run.sh --plain` starts without it.
+
+| Median of 5 starts, RTX 3070 | Without the cache | With it |
+|---|---:|---:|
+| The page answers | 550 ms | 177 ms |
+| The network is ready on the GPU | 3.4 s | 2.7 s |
+
+The cache holds loaded classes and method profiles of the JVM. Compiling the network for the GPU is not in it, and that is most of the
+time that remains.
 
 With Maven: `mvn quarkus:dev -Djvm.args="--enable-native-access=ALL-UNNAMED"`, or `mvn package` for the tests, which need the GPU.
 

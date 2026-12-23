@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.util.List;
 import java.util.function.Predicate;
 
+import ai.beestream.jitnn.Backend;
+import ai.beestream.jitnn.JitnnRuntime;
 import io.quarkus.runtime.ShutdownEvent;
 import io.quarkus.runtime.StartupEvent;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -39,12 +41,19 @@ public class Studio {
                 var loaded = new Painter(names.size(), "/finish.safetensors");
                 loaded.finish(new float[Strokes.DOTS], -1, 0, 1, pictures -> true); // compiles the network for the GPU; later runs replay it
                 painter = loaded;
-                LOG.infof("the network is on the GPU after %d ms", (System.nanoTime() - start) / 1_000_000);
+                LOG.infof("the network is on the %s after %d ms", device(), (System.nanoTime() - start) / 1_000_000);
             } catch (Throwable e) { // TornadoVM reports a missing GPU as an Error
                 LOG.error("cannot paint", e);
                 problem = String.valueOf(e.getMessage());
             }
         });
+    }
+
+    private static String device() {
+        if (JitnnRuntime.backend() != Backend.TORNADO) {
+            return "CPU, which is slow: jitNN found no GPU,";
+        }
+        return JitnnRuntime.onMetal() ? "GPU (Metal)" : JitnnRuntime.onCuda() ? "GPU (CUDA)" : "GPU";
     }
 
     void stop(@Observes ShutdownEvent event) {
